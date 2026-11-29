@@ -47,15 +47,25 @@ const { cylinder, cube, sphere, hull, union } = Manifold;
 
 const inch = 25.4;
 
-const d = {};
+let d = {};
+for (let k of (`
+  headDiameter thighLength
+`.split(/\s+/).map(e => e.trim()).filter(e => e.length > 0))) {
+  console.log([ 'k', k ]);
+  Object.defineProperty(d, k, {
+    get() { return this.head * (this[`${k}Ratio`] || 1); },
+    enumerable: true,
+    configurable: true,
+  });
+}
 d.head = 48 / 8; // == 6mm
-d.head_diameter = 0.7 * d.head;
-d.thigh_length = 2 * d.head;
-d.thigh_thickness = 1.4;
-d.hip_radius = 1.5 * d.head;
-d.knee_radius = 1.5 * d.head;
-d.small_rivet_radius = 0.6;
-d.large_rivet_radius = 0.8;
+d.headDiameterRatio = 0.7;
+d.thighLengthRatio = 2.0;
+d.thighThickness = 1.4;
+//d.hip_radius = 1.5 * d.head;
+//d.knee_radius = 1.5 * d.head;
+//d.small_rivet_radius = 0.6;
+//d.large_rivet_radius = 0.8;
 
 console.log('--- d ---');
 for (let k in d) { console.log(`d.${k}: ${d[k].toFixed(2)}mm`); }
@@ -65,10 +75,10 @@ let thigh = function() {
 
   let a = [];
 
-  let tl = d.thigh_length;
+  let tl = d.thighLength;
 
-  let box0 = cube([ tl / 2, tl / 3, d.thigh_thickness ], true);
-  let box1 = cube([ tl, tl / 4, d.thigh_thickness ], true);
+  let box0 = cube([ tl / 2, tl / 3, d.thighThickness ], true);
+  let box1 = cube([ tl, tl / 4, d.thighThickness ], true);
 
   //a.push(box0);
   //a.push(box1);
