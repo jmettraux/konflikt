@@ -3,6 +3,41 @@
 // mk_i.js
 //
 
+// About 10 feet tall, which works out to roughly 47–48 mm for 28mm
+
+// | Part                      | Length | Landmarks                            |
+// +---------------------------+--------+--------------------------------------|
+// | Head                      | 1      | Crown to chin                        |
+// | Neck                      | ~⅓–½   | Chin to the notch between the        |
+// |                           |        | the collarbones                      |
+// | Torso (chin to crotch)    | ~3     | Chin → nipples 1, nipples → navel 1, |
+// |                           |        | navel → crotch 1                     |
+// | Shoulder width            | ~2 (m) | Measured across the deltoids         |
+// |                           | ~1.5–1.75 (w) |                               |
+// | Upper arm                 | ~1.5   | Elbow sits at about waist or navel   |
+// | (shoulder to elbow)       |        | level                                |
+// | Forearm (elbow to wrist)  | ~1.25  | Wrist sits at crotch level           |
+// | Hand                      | ~¾     | About the length of the face, chin   |
+// |                           |        | to hairline                          |
+// | Whole arm, hand included  | ~3.5   | Fingertips reach about mid-thigh     |
+// | Thigh (hip joint to knee) | ~2     |                                      |
+// | Lower leg (knee to sole)  | ~2     |                                      |
+// | Whole leg                 | ~4     | Crotch is the figure's halfway point |
+// | Foot (length)             | ~1.2   | Roughly the length of the forearm    |
+// (unit is "head")
+//
+// Quick checks:
+// - Crotch at the midpoint, 4 heads down.
+// - Knees at about 6 heads.
+// - Elbows at the waist, wrists at the crotch, fingertips at mid-thigh.
+// - Arm span ≈ height.
+//
+// For 28mm miniatures: wargaming figures are usually "heroic scale," around
+// 6–7 heads. They have oversized heads, hands and weapons so details read on
+// the table, so a realistic 8-head figure will look spindly next to them. A
+// 28mm human is roughly 28–32 mm to the eyes, which gives a head of about 4
+// mm.
+
 import { Manifold, show, only } from 'manifold-3d/manifoldCAD';
 const { cylinder, cube, sphere, hull, union } = Manifold;
 
