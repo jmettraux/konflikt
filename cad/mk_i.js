@@ -48,20 +48,23 @@ const { cylinder, cube, sphere, hull, union } = Manifold;
 const inch = 25.4;
 
 let d = {};
-for (let k of (`
-  headDiameter thighLength
-`.split(/\s+/).map(e => e.trim()).filter(e => e.length > 0))) {
-  console.log([ 'k', k ]);
-  Object.defineProperty(d, k, {
-    get() { return this.head * (this[`${k}Ratio`] || 1); },
+  //
+d.head = 48 / 8; // == 6mm
+  //
+d.headDiameterRatio = 0.7;
+d.thighLengthRatio = 2.0;
+  //
+d.thighThickness = 1.4;
+  //
+for (let k in d) {
+  if ( ! d.hasOwnProperty(k)) continue;
+  let m = k.match(/(.+)Ratio$/); if ( ! m) continue;
+  Object.defineProperty(d, m[1], {
+    get() { return this.head * this[k] || 1; },
     enumerable: true,
     configurable: true,
   });
 }
-d.head = 48 / 8; // == 6mm
-d.headDiameterRatio = 0.7;
-d.thighLengthRatio = 2.0;
-d.thighThickness = 1.4;
 //d.hip_radius = 1.5 * d.head;
 //d.knee_radius = 1.5 * d.head;
 //d.small_rivet_radius = 0.6;
