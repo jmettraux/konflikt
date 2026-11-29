@@ -4,7 +4,7 @@
 //
 
 // About 10 feet tall, which works out to roughly 47–48 mm for 28mm
-
+  //
 // | Part                      | Length | Landmarks                            |
 // +---------------------------+--------+--------------------------------------|
 // | Head                      | 1      | Crown to chin                        |
@@ -37,27 +37,38 @@
 // the table, so a realistic 8-head figure will look spindly next to them. A
 // 28mm human is roughly 28–32 mm to the eyes, which gives a head of about 4
 // mm.
+  //
+// base: 32mm
 
 import { Manifold, show, only } from 'manifold-3d/manifoldCAD';
 const { cylinder, cube, sphere, hull, union } = Manifold;
 
+// unit is mm
+
 const inch = 25.4;
 
-const thigh_length = 10;
-const thigh_thickness = 1.4;
-const hip_radius = 3.5;
-const knee_radius = 4.0;
-const small_rivet_radius = 0.6;
-const large_rivet_radius = 0.8;
+const d = {};
+d.head = 48 / 8; // == 6mm
+d.head_diameter = 0.7 * d.head;
+d.thigh_length = 2 * d.head;
+d.thigh_thickness = 1.4;
+d.hip_radius = 1.5 * d.head;
+d.knee_radius = 1.5 * d.head;
+d.small_rivet_radius = 0.6;
+d.large_rivet_radius = 0.8;
+
+console.log('--- d ---');
+for (let k in d) { console.log(`d.${k}: ${d[k].toFixed(2)}mm`); }
+console.log('--- . ---');
 
 let thigh = function() {
 
   let a = [];
 
-  let tl = thigh_length;
+  let tl = d.thigh_length;
 
-  let box0 = cube([ tl / 2, tl / 3, thigh_thickness ], true);
-  let box1 = cube([ tl, tl / 4, thigh_thickness ], true);
+  let box0 = cube([ tl / 2, tl / 3, d.thigh_thickness ], true);
+  let box1 = cube([ tl, tl / 4, d.thigh_thickness ], true);
 
   //a.push(box0);
   //a.push(box1);
