@@ -47,7 +47,18 @@ const { cylinder, cube, sphere, hull, union } = Manifold;
 
 const inch = 25.4;
 
-let d = {};
+let d = new Proxy(
+  {},
+  {
+    set(target, prop, value) {
+      Reflect.set(target, prop, value);
+      let m = (typeof prop === 'string') && prop.match(/(.+)Ratio$/);
+      if (m) Object.defineProperty(target, m[1], {
+        get() { return this.head * this[prop] || 1; },
+        enumerable: true,
+        configurable: true });
+    }
+  });
   //
 d.head = 48 / 8; // == 6mm
   //
@@ -55,16 +66,6 @@ d.headDiameterRatio = 0.7;
 d.thighLengthRatio = 2.0;
   //
 d.thighThickness = 1.4;
-  //
-for (let k in d) {
-  if ( ! d.hasOwnProperty(k)) continue;
-  let m = k.match(/(.+)Ratio$/); if ( ! m) continue;
-  Object.defineProperty(d, m[1], {
-    get() { return this.head * this[k] || 1; },
-    enumerable: true,
-    configurable: true,
-  });
-}
 //d.hip_radius = 1.5 * d.head;
 //d.knee_radius = 1.5 * d.head;
 //d.small_rivet_radius = 0.6;
