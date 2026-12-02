@@ -46,6 +46,7 @@ const { cylinder, cube, sphere, hull, union } = Manifold;
 // unit is mm
 
 const inch = 25.4;
+const segments = 36; // circularSegments
 
 let d = new Proxy(
   {},
@@ -67,9 +68,8 @@ d.thighThickness = 1.4;
 d.hipAxisRadiusRatio = 0.25;
 d.hipGuardThickness = 0.8;
 d.femoralHeadRadiusRatio = 0.14;
+d.rivetRadius = 0.3;
 //d.knee_radius = 1.5 * d.head;
-//d.small_rivet_radius = 0.6;
-//d.large_rivet_radius = 0.8;
 
 console.log('--- d ---');
 for (let k in d) { console.log(`d.${k}: ${d[k].toFixed(2)}mm`); }
@@ -101,6 +101,16 @@ let copper = function(x) {
 //
 // thigh
 
+let rivet = function() {
+
+  //Manifold.cylinder(height, radiusLow, radiusHigh = -1, circularSegments = 0, center = false)
+  let rr = d.rivetRadius;
+  return silver(union([
+    sphere(rr, segments).translate([ 0, 0, 1.5 * rr ]),
+    cylinder(3 * rr, rr, rr, segments, true),
+      ]).translate([ 0, 0, -1.5 * rr ]));
+};
+
 let thigh = function() {
 
   let a = [];
@@ -119,10 +129,10 @@ let thigh = function() {
       .rotate([ 0, 0, -45 ])
       .translate([ 0, 0, 0.5 * ht - 0.5 * nt ]);
   let femoralHead =
-    sphere(d.femoralHeadRadius, 36)
+    sphere(d.femoralHeadRadius, segments)
       .translate([ 0, 0, -0.5 * ht ]);
   let hipAxis =
-    cylinder(ht, hr, hr, 36, true)
+    cylinder(ht, hr, hr, segments, true)
       .subtract(hipAxisNotch)
       .subtract(femoralHead);
   //a.push(color([ 1, 0, 0 ], hipAxisNotch));
@@ -136,6 +146,8 @@ let thigh = function() {
   a.push(core);
   a.push(silver(hipAxis.translate([ -sl / 2 - 0.8 * hr, 0, 0 ])));
   a.push(guard.translate([ - sl / 2, td / 2 - gt / 2, 0 ]));
+
+  a.push(rivet().translate([ 0, 0, 0.5 * tt ]));
 
   return union(a);
 };
