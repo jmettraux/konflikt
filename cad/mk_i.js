@@ -147,7 +147,7 @@ let thigh = function() {
   a.push(silver(hipAxis.translate([ -sl / 2 - 0.8 * hr, 0, 0 ])));
   a.push(guard.translate([ - sl / 2, td / 2 - gt / 2, 0 ]));
 
-  a.push(rivet().translate([ 0, 0, 0.5 * tt ]));
+  a.push(rivet().translate([ 0.37 * sl, 0, 0.5 * tt ]));
 
   return union(a);
 };
