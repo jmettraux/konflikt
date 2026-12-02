@@ -66,7 +66,7 @@ d.thighThickness = 1.4;
   //
 d.hipAxisRadiusRatio = 0.25;
 d.hipGuardThickness = 0.8;
-d.femoralHeadRadiusRatio = 0.1;
+d.femoralHeadRadiusRatio = 0.14;
 //d.knee_radius = 1.5 * d.head;
 //d.small_rivet_radius = 0.6;
 //d.large_rivet_radius = 0.8;
@@ -111,16 +111,20 @@ let thigh = function() {
   let tt = d.thighThickness;
   let gt = d.hipGuardThickness;
   let td = tl / 3;
-  let ht = 0.9 * tt;
+  let ht = 0.9 * tt; // hipThickness
   let nt = 0.3; // notchThickness
 
   let hipAxisNotch =
     cube([ 2.2 * hr, nt, nt ], true)
       .rotate([ 0, 0, -45 ])
       .translate([ 0, 0, 0.5 * ht - 0.5 * nt ]);
+  let femoralHead =
+    sphere(d.femoralHeadRadius, 36)
+      .translate([ 0, 0, -0.5 * ht ]);
   let hipAxis =
     cylinder(ht, hr, hr, 36, true)
-      .subtract(hipAxisNotch);
+      .subtract(hipAxisNotch)
+      .subtract(femoralHead);
   //a.push(color([ 1, 0, 0 ], hipAxisNotch));
 
   let box0 = cube([ sl / 2, td, tt ], true);
