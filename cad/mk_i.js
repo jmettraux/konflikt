@@ -40,7 +40,7 @@
   //
 // base: 32mm
 
-import { Manifold, show, only } from 'manifold-3d/manifoldCAD';
+import { Manifold, show, only, setMaterial } from 'manifold-3d/manifoldCAD';
 const { cylinder, cube, sphere, hull, union } = Manifold;
 
 // unit is mm
@@ -49,16 +49,13 @@ const inch = 25.4;
 
 let d = new Proxy(
   {},
-  {
-    set(target, prop, value) {
+  { set(target, prop, value) {
       Reflect.set(target, prop, value);
       let m = (typeof prop === 'string') && prop.match(/(.+)Ratio$/);
       if (m) Object.defineProperty(target, m[1], {
         get() { return this.head * this[prop] || 1; },
         enumerable: true,
-        configurable: true });
-    }
-  });
+        configurable: true }); } });
   //
 d.head = 48 / 8; // == 6mm
   //
@@ -66,7 +63,10 @@ d.headDiameterRatio = 0.7;
 d.thighLengthRatio = 2.0;
   //
 d.thighThickness = 1.4;
-//d.hip_radius = 1.5 * d.head;
+  //
+d.hipAxisRadiusRatio = 0.25;
+d.hipGuardThickness = 0.8;
+d.femoralHeadRadiusRatio = 0.1;
 //d.knee_radius = 1.5 * d.head;
 //d.small_rivet_radius = 0.6;
 //d.large_rivet_radius = 0.8;
@@ -75,21 +75,69 @@ console.log('--- d ---');
 for (let k in d) { console.log(`d.${k}: ${d[k].toFixed(2)}mm`); }
 console.log('--- . ---');
 
+//
+// helpers
+
+let color = function(rgb, x) {
+  if ( ! rgb) return x;
+  return setMaterial(x, { baseColorFactor: rgb, roughness: 0, metallic: 0 });
+};
+
+let silver = function(x) {
+  return setMaterial(
+    x,
+    { name: 'silver',
+      baseColorFactor: [ 0.97, 0.96, 0.91 ],
+      metallic: 1.0,
+      roughness: 0.25 }); };
+let copper = function(x) {
+  return setMaterial(
+    x,
+    { name: 'copper',
+      baseColorFactor: [0.95, 0.64, 0.54],  // measured reflectance of copper
+      metallic: 1.0,
+      roughness: 0.3 }); };
+
+//
+// thigh
+
 let thigh = function() {
 
   let a = [];
 
+  let hr = d.hipAxisRadius;
   let tl = d.thighLength;
+  let sl = tl - hr;
+  let tt = d.thighThickness;
+  let gt = d.hipGuardThickness;
+  let td = tl / 3;
+  let ht = 0.9 * tt;
+  let nt = 0.3; // notchThickness
 
-  let box0 = cube([ tl / 2, tl / 3, d.thighThickness ], true);
-  let box1 = cube([ tl, tl / 4, d.thighThickness ], true);
+  let hipAxisNotch =
+    cube([ 2.2 * hr, nt, nt ], true)
+      .rotate([ 0, 0, -45 ])
+      .translate([ 0, 0, 0.5 * ht - 0.5 * nt ]);
+  let hipAxis =
+    cylinder(ht, hr, hr, 36, true)
+      .subtract(hipAxisNotch);
+  //a.push(color([ 1, 0, 0 ], hipAxisNotch));
 
-  //a.push(box0);
-  //a.push(box1);
-  a.push(hull([ box0, box1 ]));
+  let box0 = cube([ sl / 2, td, tt ], true);
+  let box1 = cube([ sl, tl / 4, tt ], true);
+  let core = hull([ box0, box1 ]);
+
+  let guard = color(null, (cube([ tl / 2, gt, tt ], true)));
+
+  a.push(core);
+  a.push(silver(hipAxis.translate([ -sl / 2 - 0.8 * hr, 0, 0 ])));
+  a.push(guard.translate([ - sl / 2, td / 2 - gt / 2, 0 ]));
 
   return union(a);
 };
+
+//
+// over.
 
 export default thigh();
 
