@@ -98,6 +98,23 @@ let copper = function(x) {
       metallic: 1.0,
       roughness: 0.3 }); };
 
+Manifold.prototype.center =
+  function() {
+    let { min, max } = this.boundingBox();
+    return this.translate([
+      -(min[0] + max[0]) / 2,
+      -(min[1] + max[1]) / 2,
+      -(min[2] + max[2]) / 2, ]);
+  };
+Manifold.prototype.centerXy =
+  function() {
+    let { min, max } = this.boundingBox();
+    return this.translate([
+      -(min[0] + max[0]) / 2,
+      -(min[1] + max[1]) / 2,
+      0, ]);
+  };
+
 //
 // thigh
 
