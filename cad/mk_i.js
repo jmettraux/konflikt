@@ -68,8 +68,9 @@ d.thighThickness = 1.4;
 d.hipAxisRadiusRatio = 0.25;
 d.hipGuardThickness = 0.8;
 d.femoralHeadRadiusRatio = 0.14;
-d.rivetRadius = 0.3;
-//d.knee_radius = 1.5 * d.head;
+d.kneeRadiusRatio = 0.25;
+  //
+d.rivetRadius = 0.35;
 
 console.log('--- d ---');
 for (let k in d) { console.log(`d.${k}: ${d[k].toFixed(2)}mm`); }
@@ -118,23 +119,23 @@ Manifold.prototype.centerXy =
 //
 // thigh
 
-let rivet = function(dir='up') {
+let makeRivet = function(dir='up') {
 
   let rr = d.rivetRadius;
 
-  let r = silver(union([
+  let r = union([
     sphere(rr, segments).translate([ 0, 0, 1.5 * rr ]),
     cylinder(3 * rr, rr, rr, segments, true),
-      ]).translate([ 0, 0, -1.5 * rr ]));
+      ]).translate([ 0, 0, -1.5 * rr ]);
 
   if (dir === 'down') r = r.rotate([ 0, 180, 0 ]);
 
   return r;
 };
+let rivet = makeRivet();
+let downRivet = makeRivet('down');
 
 let thigh = function() {
-
-  let a = [];
 
   let hr = d.hipAxisRadius;
   let tl = d.thighLength;
@@ -144,6 +145,7 @@ let thigh = function() {
   let td = tl / 3;
   let ht = 0.9 * tt; // hipThickness
   let nt = 0.3; // notchThickness
+  let kr = d.kneeRadius;
 
   let hipAxisNotch =
     cube([ 2.2 * hr, nt, nt ], true)
@@ -181,8 +183,8 @@ let thigh = function() {
       cyl.translate([ 3 * le5, wid - wi1, 0 ]),
       cyl.translate([ 3 * le5,       wi1, 0 ]),
     ])).add(union([
-      rivet().translate([ rp,       rp, 0.1 ]),
-      rivet().translate([ rp, wid - rp, 0.1 ]),
+      rivet.translate([ rp,       rp, 0.1 ]),
+      rivet.translate([ rp, wid - rp, 0.1 ]),
     ]))
       .translate([ -1.5 * le5, -0.5 * wid, 0 ]);
     let hu1 = hu0.rotate([ 0, 0, 180 ]);
@@ -193,19 +195,32 @@ let thigh = function() {
   };
   let plate = silver(makePlate(0.77 * td, 0.10 * td, 0.7 * sl));
 
-  let guard = color(null, (cube([ tl / 2, gt, tt ], true)));
+  let guard = cube([ tl / 2, gt, tt ], true);
+
+  let makeKnee = function() {
+    let rr = 0.56 * kr;
+    return cylinder(0.5 * ht, kr, kr, segments)
+      .add(rivet.translate([  rr,   0, 0.5 ]))
+      .add(rivet.translate([ -rr,   0, 0.5 ]))
+      .add(rivet.translate([   0,  rr, 0.5 ]))
+      .add(rivet.translate([   0, -rr, 0.5 ]))
+      .trimByPlane([ 0, 0, 1 ], 0);
+  };
+  let knee = makeKnee();
+  knee = silver(knee);
+
+  let a = [];
 
   a.push(core);
   a.push(silver(hipAxis.translate([ -sl / 2 - 0.8 * hr, 0, 0 ])));
   a.push(guard.translate([ - sl / 2, td / 2 - gt / 2, 0 ]));
   a.push(plate.translate([ -0.12 * sl, 0.15, 0.55 * tt ]));
 
-  a.push(
-    rivet().translate([ 0.37 * sl, 0, 0.5 * tt ]));
-  a.push(
-    rivet('down').translate([ 0.37 * sl, 0, -0.5 * tt ]));
-  a.push(
-    rivet('down').translate([ -0.37 * sl, 0, -0.5 * tt ]));
+  a.push(rivet.translate([ 0.37 * sl, 0, 0.5 * tt ]));
+  a.push(downRivet.translate([ 0.37 * sl, 0, -0.5 * tt ]));
+  a.push(downRivet.translate([ -0.37 * sl, 0, -0.5 * tt ]));
+
+  a.push(knee.translate([ 0.5 * tl + 0.5 * kr, -0.14, 0 ]));
 
   return union(a);
 };
