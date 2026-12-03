@@ -204,7 +204,11 @@ let thigh = function() {
       .add(rivet.translate([ -rr,   0, 0.5 ]))
       .add(rivet.translate([   0,  rr, 0.5 ]))
       .add(rivet.translate([   0, -rr, 0.5 ]))
-      .trimByPlane([ 0, 0, 1 ], 0);
+      .trimByPlane([ 0, 0, 1 ], 0)
+      .add(
+        cube([ 2 * kr, 1.4 * kr, 0.5 * ht ], true)
+          .translate([ -kr, 0, 0.25 * ht ])
+          .rotate([ 0, 0, -10 ]));
   };
   let knee = makeKnee();
   knee = silver(knee);
