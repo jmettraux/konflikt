@@ -145,11 +145,38 @@ let thigh = function() {
   let box1 = cube([ sl, tl / 4, tt ], true);
   let core = hull([ box0, box1 ]);
 
+  let makePlate = function(wid, wi1, len) {
+    let wi3 = wid / 3;
+    let le5 = len / 5;
+    let pt = 0.3; // plate thickness
+    let cyl = cylinder(pt, 0.1, 0.1, segments, true);
+    let hu0 = hull([
+      cyl.translate([       0,         0, 0 ]),
+      cyl.translate([       0,       wid, 0 ]),
+      cyl.translate([     le5,       wid, 0 ]),
+      cyl.translate([ 2 * le5, wid - wi1, 0 ]),
+      cyl.translate([ 2 * le5,       wi1, 0 ]),
+      cyl.translate([     le5,         0, 0 ]),
+    ]).add(hull([
+      cyl.translate([ 2 * le5, wid - wi1, 0 ]),
+      cyl.translate([ 2 * le5,       wi1, 0 ]),
+      cyl.translate([ 3 * le5, wid - wi1, 0 ]),
+      cyl.translate([ 3 * le5,       wi1, 0 ]),
+    ])).translate([ -1.5 * le5, -0.5 * wid, 0 ]);
+    let hu1 = hu0.rotate([ 0, 0, 180 ]);
+    return union([
+      hu0.translate([ -le5, 0, 0 ]),
+      hu1.translate([  le5, 0, 0 ]),
+    ]);
+  };
+  let plate = silver(makePlate(0.77 * td, 0.10 * td, 0.7 * sl));
+
   let guard = color(null, (cube([ tl / 2, gt, tt ], true)));
 
   a.push(core);
   a.push(silver(hipAxis.translate([ -sl / 2 - 0.8 * hr, 0, 0 ])));
   a.push(guard.translate([ - sl / 2, td / 2 - gt / 2, 0 ]));
+  a.push(plate.translate([ -0.12 * sl, 0.15, 0.5 * tt ]));
 
   a.push(
     rivet().translate([ 0.37 * sl, 0, 0.5 * tt ]));
